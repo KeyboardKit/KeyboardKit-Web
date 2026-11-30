@@ -6,8 +6,8 @@
     <img src="/assets/icon/icon.png" class="glass icon" />
   </div>
   <h1>KeyboardKit</h1>
-  <h2>The leading Swift and SwiftUI custom keyboard framework.</h2>
-  <p>KeyboardKit lets you create amazing custom keyboards for iPhone and iPad.</p>
+  <h2>The leading custom keyboard framework.</h2>
+  <p>KeyboardKit lets you create amazing custom keyboards for iOS and Android.</p>
   <div>
     <a href="#content" class="cta glass">Learn More</a>
     <a href="{{site.urls.github}}" class="cta">GitHub</a>

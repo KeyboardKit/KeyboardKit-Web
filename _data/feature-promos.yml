@@ -1,14 +1,14 @@
 - title:  Native Foundation
   url:    /features
   image:  /assets/feature-promos/blueprint.png
-  text:   Build fast, native, and fully customizable keyboards with modern Swift & SwiftUI.
+  text:   Build custom keyboards with Swift & SwiftUI, and with Kotlin & Jetpack Compose.
 
-- title:  Localized Features
+- title:  Localized
   url:    /features
   image:  /assets/feature-promos/localization.png
-  text:   Support <b>110+ languages</b>, with specific layouts, callouts, autocomplete, and dictation.
+  text:   Support <b>110+ languages</b>, with locale-specific layouts, callouts, autocomplete, and dictation.
 
-- title:  Smart Typing Tools
+- title:  Features
   url:    /features
   image:  /assets/feature-promos/ai.png
-  text:   Add autocomplete, predictions, emojis, dictation, and AI-powered input.
+  text:   KeyboardKit has tools for autocomplete, dictation, AI, emojis, and much more.
