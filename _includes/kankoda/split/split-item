@@ -4,17 +4,17 @@
   Parameters:
   - item:        The item to show (eyebrow, title/name, text, image, url, url_appstore).
   - button-text: Optional text for the "Read More" button.
-  - image-show:  Optional `top` or `bottom`, to only show that part of the image,
+  - split-image-show:  Optional `top` or `bottom`, to only show that part of the image,
                  like a device slid into a slit. Can also be set on the item.
                  The full image is shown if omitted.
-  - image-show-ratio: Optional 0-100, how much of the image's height to show
-                 with `image-show`. Can also be set on the item. Defaults to 60.
+  - split-image-show-ratio: Optional 0-100, how much of the image's height to show
+                 with `split-image-show`. Can also be set on the item. Defaults to 60.
   - image-bounce-on-appear: Optional, `true` to bounce the image out of the slit
                  and back once when the item appears. Can also be set on the item.
 {% endcomment %}
 {% assign _item = include.item %}
-{% assign _show = include.image-show | default: _item.image-show %}
-{% assign _show_ratio = include.image-show-ratio | default: _item.image-show-ratio %}
+{% assign _show = include.split-image-show | default: _item.split-image-show %}
+{% assign _show_ratio = include.split-image-show-ratio | default: _item.split-image-show-ratio %}
 {% assign _bounce_on_appear = include.image-bounce-on-appear | default: _item.image-bounce-on-appear %}
 {% assign _image = _item.split-image | default: _item.image | default: _item.icon %}
 <div class="split-container slide-in">

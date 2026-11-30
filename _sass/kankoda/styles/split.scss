@@ -115,7 +115,7 @@
   //
   // How much of the image shows is a share of its own height, set by
   // `--split-show-track` (e.g. `0.6fr` for 60%; the include sets it from
-  // `image-show-ratio`). A grid row with a flex factor below 1 gets that share
+  // `split-image-show-ratio`). A grid row with a flex factor below 1 gets that share
   // of its content's natural height, so the figure is cut at the exact
   // percentage, whatever the image's size or aspect ratio. Browsers then
   // re-apply the factor to the figure's now-known height, shrinking the row a
@@ -165,6 +165,17 @@
     grid-template-rows: var(--split-show-track) auto;
     margin: 0;
 
+    // The figure clips the image at the slit with `overflow: clip`, not
+    // `clip-path`. Both the overflow clip and the slit line are snapped to
+    // whole device pixels, so they always line up. `clip-path` cuts at the
+    // exact fractional edge instead, and since every item lands on a different
+    // sub-pixel offset, the snapped line ended up a fraction off the cut,
+    // either hiding the line or letting a sliver of the device show past it.
+    // An overflow clip covers every side, so each side below pads the side
+    // the image bounces out of, to give it room, and takes that padding back
+    // with a negative margin, so the layout doesn't change.
+    overflow: clip;
+
     > img {
       display: block;
       grid-row: 1 / -1;
@@ -183,62 +194,74 @@
 
     > hr {
       position: absolute;
+      // Always above the image. The image gets its own compositing layer
+      // while it bounces, and without an explicit order the slit could end up
+      // drawn underneath it, disappearing mid-hover.
+      z-index: 1;
       inset-inline: 0;
       height: calc(1px + var(--split-slit-shadow-height));
       margin: 0;
       border: 0;
-      // The 1px line, then the shadow under it: an ellipse anchored at the top
-      // centre, tallest in the middle and narrowing to meet the line at the
-      // ends. The line is a background rather than a border, since borders
-      // snap to whole pixels while the figure's clip doesn't, which could let a
-      // sliver of the image show past the line. The clip runs through the
-      // middle of the line (see the 0.5px insets below), so the image always
-      // ends underneath it.
+      // The 1px line on the cut edge, then the shadow beside it: an ellipse
+      // anchored at the line's centre, tallest in the middle and narrowing to
+      // meet the line at the ends. The line sits just inside the figure's clip
+      // edge, so it covers the end of the image. Each side says which edge of
+      // the `<hr>` the line is on, `0` for the top or `100%` for the bottom,
+      // rather than flipping one with a transform, which kept the slit off the
+      // screen in some browsers while the image was animating.
       background:
-        linear-gradient(var(--split-slit-line), var(--split-slit-line)) top / 100% 1px no-repeat,
+        linear-gradient(var(--split-slit-line), var(--split-slit-line))
+          0 var(--split-slit-edge) / 100% 1px no-repeat,
         radial-gradient(
-          farthest-side at 50% 0,
+          farthest-side at 50% var(--split-slit-edge),
           var(--split-slit-shadow),
           rgba(0, 0, 0, 0.05) 60%,
           transparent
-        ) 0 1px / 100% var(--split-slit-shadow-height) no-repeat;
+        ) 0 var(--split-slit-shadow-offset) / 100% var(--split-slit-shadow-height) no-repeat;
       pointer-events: none;
     }
 
     // Top kept: the slit is at the bottom, its shadow falling up the device.
     &.show-top {
-      // The image hangs down through the slit and rises out of it. Clip in the
-      // middle of the slit line (1px under the figure), but nothing above.
+      // The image hangs down through the slit and rises out of it, into the
+      // room the top padding gives it.
       --split-rest-translate: 0 0;
       --split-out-translate: 0 calc(-1 * var(--split-bounce));
 
-      clip-path: inset(-100vh -100vw -0.5px -100vw);
+      padding-top: var(--split-bounce-reserve);
+      margin-top: calc(-1 * var(--split-bounce-reserve));
 
       > img {
         object-position: top;
       }
 
       > hr {
-        bottom: -1px;
-        transform: scaleY(-1);
+        --split-slit-edge: 100%;
+        --split-slit-shadow-offset: 0;
+
+        bottom: 0;
       }
     }
 
     // Bottom kept: the slit is at the top, its shadow falling down the device.
     &.show-bottom {
-      // The image reaches up through the slit and drops out of it. Clip in the
-      // middle of the slit line (1px over the figure), but nothing below.
+      // The image reaches up through the slit and drops out of it, into the
+      // room the bottom padding gives it.
       --split-rest-translate: 0 calc(-1 * var(--split-bounce-reserve));
       --split-out-translate: 0 calc(var(--split-bounce) - var(--split-bounce-reserve));
 
-      clip-path: inset(-0.5px -100vw -100vh -100vw);
+      padding-bottom: var(--split-bounce-reserve);
+      margin-bottom: calc(-1 * var(--split-bounce-reserve));
 
       > img {
         object-position: bottom;
       }
 
       > hr {
-        top: -1px;
+        --split-slit-edge: 0;
+        --split-slit-shadow-offset: 1px;
+
+        top: 0;
       }
     }
   }
